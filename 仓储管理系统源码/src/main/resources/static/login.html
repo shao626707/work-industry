@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>仓储管理系统 - 登录</title>
+    <link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+<div class="login-wrap">
+    <div class="login-card">
+        <h1>仓储管理系统</h1>
+        <div class="sub">Warehouse Management System · 青岛中心仓</div>
+        <label>登录账号</label>
+        <input id="username" placeholder="请输入账号" autocomplete="username" value="admin">
+        <label>登录密码</label>
+        <input id="password" type="password" placeholder="请输入密码" autocomplete="current-password" value="123456">
+        <label>所属仓库</label>
+        <select id="warehouse">
+            <option value="1">青岛中心仓（主仓）</option>
+        </select>
+        <button id="loginBtn">登 录</button>
+        <div class="login-error" id="err"></div>
+        <div class="login-hint">
+            演示账号（初始密码均为 123456）：<br>
+            admin 系统管理员　supervisor 仓库主管<br>
+            receiver 收货员　picker 作业员
+        </div>
+    </div>
+</div>
+<script>
+    const err = document.getElementById('err');
+
+    async function login() {
+        err.textContent = '';
+        const username = document.getElementById('username').value.trim();
+        const password = document.getElementById('password').value;
+        if (!username || !password) {
+            err.textContent = '请输入账号和密码';
+            return;
+        }
+        try {
+            const resp = await fetch('/api/v1/auth/login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ username, password })
+            });
+            const json = await resp.json();
+            if (json.code !== 0) {
+                err.textContent = json.message || '登录失败';
+                return;
+            }
+            localStorage.setItem('wms_token', json.data.token);
+            localStorage.setItem('wms_user', JSON.stringify(json.data.user));
+            location.href = '/index.html';
+        } catch (e) {
+            err.textContent = '网络异常，请稍后重试';
+        }
+    }
+
+    document.getElementById('loginBtn').addEventListener('click', login);
+    document.addEventListener('keydown', e => {
+        if (e.key === 'Enter') login();
+    });
+</script>
+</body>
+</html>

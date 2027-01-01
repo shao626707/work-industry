@@ -1,0 +1,36 @@
+server:
+  port: ${SERVER_PORT:8080}
+  servlet:
+    encoding:
+      charset: UTF-8
+      force: true
+
+spring:
+  application:
+    name: wms
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://${DB_HOST:localhost}:${DB_PORT:3306}/${DB_NAME:wms}?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
+    username: ${DB_USER:root}
+    password: ${DB_PASSWORD:123456}
+    hikari:
+      maximum-pool-size: 20
+      minimum-idle: 4
+      connection-timeout: 10000
+      # 乐观锁重试需要每次读取到最新已提交数据，因此统一使用读已提交隔离级别（默认的 REPEATABLE READ 会让重试读到旧快照）
+      transaction-isolation: TRANSACTION_READ_COMMITTED
+  jackson:
+    date-format: yyyy-MM-dd HH:mm:ss
+    time-zone: Asia/Shanghai
+
+wms:
+  jwt:
+    secret: ${JWT_SECRET:wms-qit-2026-hs256-secret-key-for-course-project}
+    expire-hours: 8
+
+logging:
+  level:
+    root: info
+    com.qit.wms: info
+  pattern:
+    console: "%d{HH:mm:ss.SSS} %-5level [%thread] %logger{36} - %msg%n"
